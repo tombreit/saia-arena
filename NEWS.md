@@ -15,4 +15,4 @@ SPDX-License-Identifier: EUPL-1.2
 - Inspect: the request of every answer as a `curl` command without the API key, and SAIA's raw response
 - Limits: how many requests your API key has used, and when the limits reset
 - Your API key goes to SAIA only. Votes stay in your browser unless you publish them, and never contain prompts or answers
-- Your own instance with Node, Podman or Docker, with its own leaderboard or as part of the shared one
+- Your own instance with Node or Podman, with its own leaderboard or as part of the shared one

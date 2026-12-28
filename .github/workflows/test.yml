@@ -28,7 +28,7 @@ jobs:
       - run: pipx run pre-commit run --all-files --show-diff-on-failure
         env:
           SKIP: test  # ran in the step before
-      - run: docker build -t saia-arena .
+      - run: docker build -t saia-arena -f Containerfile .
       - run: docker run -d -p 127.0.0.1:8080:8080 -v saia-arena:/data saia-arena
       - run: curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:8080/healthz
       - run: curl --fail --silent --show-error http://127.0.0.1:8080/ | grep "/tree/$GITHUB_SHA"

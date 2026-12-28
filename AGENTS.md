@@ -21,7 +21,8 @@ Blind comparisons and a shared leaderboard for the open-weight models on SAIA (G
 ## Entrypoints
 
 - `npm start` (port 8080), `npm test` (`node --test`, no network)
-- `Containerfile`, `.github/workflows/test.yml`
+- `Containerfile`, `.github/workflows/test.yml`. The documented way is Podman. Only the workflow uses Docker, which needs
+  `-f Containerfile`
 - `pre-commit run --all-files`: Biome, patterns for API keys, licences and white space, tests. Everything about these checks
   is in `.pre-commit-config.yaml`: no config file per tool, nothing in `package.json`. Biome is the only download, and a new
   check should be a pattern, not another tool

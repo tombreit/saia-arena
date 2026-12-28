@@ -38,7 +38,7 @@ cd saia-arena
 npm start
 ```
 
-Or run it in a container, with Podman or Docker (then write `docker` instead of `podman`):
+Or run it in a container, with [Podman](https://podman.io):
 
 ```bash
 git clone https://github.com/tombreit/saia-arena
