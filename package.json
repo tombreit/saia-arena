@@ -1,0 +1,16 @@
+{
+  "name": "saia-arena",
+  "description": "Blind comparisons and a shared leaderboard for the open-weight models on SAIA",
+  "private": true,
+  "type": "module",
+  "author": "Thomas Breitner <mail@thms.de>",
+  "license": "EUPL-1.2",
+  "homepage": "https://saia-arena.thms.de",
+  "repository": "https://github.com/tombreit/saia-arena",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "test": "node --test"
+  }
+}

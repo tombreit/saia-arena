@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: Thomas Breitner
+#
+# SPDX-License-Identifier: CC0-1.0
+
+# Local vote database (npm start)
+/data/
+
+# Scratch files
+/tmp/
+
+node_modules/
+.env*
+
+# Settings of one server, for a deployment with depp
+/depp/
+
+*~

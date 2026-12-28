@@ -1,0 +1,51 @@
+# SPDX-FileCopyrightText: Thomas Breitner
+#
+# SPDX-License-Identifier: CC0-1.0
+
+# Checks before each commit and in .github/workflows/test.yml, see CONTRIBUTING.md.
+
+exclude: ^(LICENSES|site/vendor)/
+
+repos:
+  # Formats the code and finds mistakes in it. The settings are here, so that Biome needs no file of its own.
+  # Update with "pre-commit autoupdate --freeze": a hash, because a tag can be moved and hooks run on your computer.
+  - repo: https://github.com/biomejs/pre-commit
+    rev: 72e7e5f7e7fb4d7dd06751a27726f684c113b7e4  # frozen: v2.6.12
+    hooks:
+      - id: biome-check
+        files: \.(js|css)$
+        args:
+          - --indent-style=space
+          - --line-width=120
+          - --error-on-warnings
+          - --only=correctness/noUndeclaredVariables
+          - --only=correctness/noUnusedVariables
+          - --only=correctness/noUnusedImports
+          - --only=correctness/noUnknownProperty
+
+  # Patterns and programs that are there anyway: nothing to download
+  - repo: local
+    hooks:
+      - id: api-key
+        name: no API keys
+        language: pygrep
+        args: [--ignore-case]
+        entry: (api[_-]?key|token|secret|bearer|authorization)["'`]?\s*[:= ]\s*["'`]?(bearer\s+)?(?=\S*\d)[\w.-]{24,}
+      - id: licence
+        name: a licence in each file
+        language: pygrep
+        args: [--negate]
+        entry: SPDX-License-Identifier
+        types: [text]
+        exclude: ^(LICENSE|package\.json)$  # see REUSE.toml
+      - id: white-space
+        name: no white space at the end of a line
+        language: pygrep
+        entry: '[ \t\r]+$'
+        types: [text]
+      - id: test
+        name: npm test
+        language: system
+        entry: npm test
+        files: ^((config|server|site|tests)/|package\.json$)
+        pass_filenames: false

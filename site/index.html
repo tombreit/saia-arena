@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<!--
+SPDX-FileCopyrightText: Thomas Breitner
+
+SPDX-License-Identifier: EUPL-1.2
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SAIA Arena</title>
+    <meta name="description" content="Compare the open-weight models on SAIA: two answers, your vote, one leaderboard.">
+    <meta name="referrer" content="no-referrer">
+    <meta name="color-scheme" content="light dark">
+    <meta name="vote-store" content="{{vote-store}}">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='16' y='26' font-size='28' text-anchor='middle'%3E🙈%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="app.css">
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="brand-line">
+        <a class="brand" href="#arena">SAIA Arena</a>
+        <a class="pill" href="#about" title="An independent project, not a service of GWDG">unofficial<span class="visually-hidden">: about this project</span></a>
+      </div>
+      <nav class="views" aria-label="Views">
+        <a href="#arena"><span class="emoji" aria-hidden="true">🙈</span>Arena</a>
+        <a href="#compare"><span class="emoji" aria-hidden="true">👀</span>Compare</a>
+        <a href="#leaderboard"><span class="emoji" aria-hidden="true">🏆</span>Leaderboard</a>
+      </nav>
+      <div class="account">
+        <button id="key-button" type="button" command="show-modal" commandfor="key-dialog"><span class="emoji" aria-hidden="true">🔑</span><span class="label">Add API key</span></button>
+        <button id="limits-button" type="button" popovertarget="limits-panel" aria-describedby="limits-tooltip" hidden></button>
+      </div>
+      <div id="limits-tooltip" class="tooltip" role="tooltip" popover>
+        <b>Requests used with your API key</b>
+        <p id="limits-unknown"></p>
+        <table><tbody></tbody></table>
+      </div>
+      <div id="limits-panel" popover>
+        <h2>Request limits of your API key</h2>
+        <p id="limits-summary"></p>
+        <table hidden>
+          <thead>
+            <tr>
+              <th scope="col"><span class="visually-hidden">Period</span></th>
+              <th scope="col"><span class="visually-hidden">Share used</span></th>
+              <th scope="col" class="number">Used</th>
+              <th scope="col" class="number">Resets in</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p id="limits-used" class="hint"></p>
+      </div>
+    </header>
+
+    <main>
+      <noscript><p>SAIA Arena needs JavaScript.</p></noscript>
+
+      <section id="view-arena" class="view">
+        <div class="column">
+          <h1>Which answer is better?</h1>
+          <p class="intro">Two random open-weight models on SAIA answer your prompt. Vote first, then see their names. <a href="#about-arena">How it works</a></p>
+          <form>
+            <div class="composer">
+              <label><span class="visually-hidden">Prompt</span> <textarea rows="2" placeholder="Ask something you can judge yourself"></textarea></label>
+              <p class="hint"><span class="keys">Enter sends, Shift + Enter starts a new line</span></p>
+              <button type="button" class="secondary stop" hidden>Stop</button>
+              <button type="submit" class="primary"></button>
+            </div>
+            <p class="message" role="alert"></p>
+          </form>
+        </div>
+
+        <div class="panes"></div>
+
+        <!-- One control in two steps: vote, then publish or not. Both answers to the second look the same: no nudging. -->
+        <section class="vote" aria-label="Your vote">
+          <div class="step" role="status">
+            <p data-state="wait"><b>Which answer is better?</b> <span class="note">You can vote when both answers are finished.</span></p>
+            <p data-state="now" hidden><b>Which answer is better?</b> <span class="note"><span class="keys">Keys: A, B, T for a tie, X for both bad.</span> <span data-answer="yes" hidden>Your vote is then published.</span><span data-answer="no" hidden>Your vote then stays in this browser.</span></span></p>
+            <p data-state="done" hidden><b>You have voted.</b> <span class="note">The result is below.</span></p>
+          </div>
+          <div class="step">
+            <p data-state="ask" hidden><b id="publish-question" tabindex="-1" aria-describedby="publish-note"><span class="voted visually-hidden"></span> Publish to the leaderboard?</b> <span class="note" id="publish-note"><span class="vote-store"></span> gets both model names, your vote and a random round number, never your API key, prompt or answers.</span></p>
+          </div>
+          <div class="choices votes" role="group" aria-label="Which answer is better?">
+            <button type="button" value="a" aria-keyshortcuts="A" disabled><span class="emoji" aria-hidden="true">👈</span>A is better</button>
+            <button type="button" value="tie" aria-keyshortcuts="T" disabled><span class="emoji" aria-hidden="true">🤝</span>Tie</button>
+            <button type="button" value="bad" aria-keyshortcuts="X" disabled><span class="emoji" aria-hidden="true">👎</span>Both are bad</button>
+            <button type="button" value="b" aria-keyshortcuts="B" disabled><span class="emoji" aria-hidden="true">👉</span>B is better</button>
+          </div>
+          <div class="publish">
+            <div class="choices" role="group" aria-label="Publish your vote">
+              <button type="button" value="yes" disabled>Publish</button>
+              <button type="button" value="no" disabled>Keep private</button>
+            </div>
+            <label><input name="remember" type="checkbox" disabled> Remember my answer</label>
+          </div>
+        </section>
+
+        <section class="results" hidden>
+          <h2 tabindex="-1"></h2>
+          <div class="scroll numbers"></div>
+          <p role="status"></p>
+          <button type="button" class="link retry" hidden>Try again</button>
+          <details class="sent">
+            <summary>What was sent to the vote store</summary>
+            <pre id="sent-vote" tabindex="0"></pre>
+          </details>
+        </section>
+
+        <section class="next" hidden>
+          <p role="status"></p>
+          <h2>What next?</h2>
+          <div class="actions">
+            <button type="button" class="primary new-prompt">New prompt</button>
+            <button type="button" class="secondary new-models">Same prompt, two new models</button>
+          </div>
+        </section>
+      </section>
+
+      <section id="view-compare" class="view" hidden>
+        <div class="column">
+          <h1>Compare models</h1>
+          <p class="intro">Choose the models and their settings yourself. Nothing here counts for the leaderboard.</p>
+          <form>
+            <div class="composer">
+              <label><span class="visually-hidden">Prompt</span> <textarea rows="2" placeholder="Ask something you can judge yourself"></textarea></label>
+              <p class="hint"><span class="keys">Enter sends, Shift + Enter starts a new line</span></p>
+              <button type="button" class="secondary stop" hidden>Stop</button>
+              <button type="submit" class="primary"></button>
+            </div>
+            <p class="message" role="alert"></p>
+          </form>
+        </div>
+
+        <div class="panes"></div>
+        <button type="button" class="link add">Add a model</button>
+
+        <section class="results" hidden>
+          <h2>Result</h2>
+          <div class="scroll numbers"></div>
+        </section>
+      </section>
+
+      <section id="view-leaderboard" class="view" hidden>
+        <div class="column">
+          <h1>Leaderboard</h1>
+          <p class="intro" role="status"></p>
+          <div class="switch" role="group" aria-label="Whose votes">
+            <button type="button" class="secondary" value="everyone">Everyone</button>
+            <button type="button" class="secondary" value="mine">My votes</button>
+          </div>
+          <div class="sheet">
+            <table class="ranking" hidden>
+              <thead>
+                <tr>
+                  <th scope="col">Rank</th>
+                  <th scope="col">Model</th>
+                  <th scope="col" class="number"><span class="emoji" aria-hidden="true">⭐</span>Win share</th>
+                  <th scope="col" class="number"><span class="emoji" aria-hidden="true">🗳️</span>Votes</th>
+                </tr>
+              </thead>
+            </table>
+          </div>
+          <p class="others hint"></p>
+          <p class="links"><a href="#about-win-share">What the win share means</a></p>
+        </div>
+      </section>
+
+      <!-- All explanations. The other views only link here; each section has its own address. What stands in double braces, here
+           and elsewhere on this page, the server fills in: from config/arena.js, package.json and its settings.
+           What is marked "with-imprint" appears only if the server knows who runs this instance: it writes the setting
+           IMPRINT into the paragraph there. Running a public instance? Check that "Your data" is true for your server,
+           above all the access log. -->
+      <section id="view-about" class="view" hidden>
+        <div class="column">
+          <h1>About this project</h1>
+          <p>Which open-weight model on SAIA gives the better answers? SAIA Arena shows you two of them side by side, without names, and collects the votes in one leaderboard. It is an independent project, not a service of GWDG and not endorsed by its author’s employer.</p>
+          <nav class="links" aria-label="Sections">
+            <a href="#about-arena">Arena</a>
+            <a href="#about-win-share">Win share</a>
+            <a href="#about-key">SAIA and your API key</a>
+            <a href="#about-data">Your data</a>
+            <a class="with-imprint" href="#about-imprint" hidden>Imprint</a>
+            <a href="#about-software">Software</a>
+          </nav>
+
+          <section id="about-arena">
+            <h2 tabindex="-1">How the Arena works</h2>
+            <p>You ask something, two random models answer, and you say which answer is better. Only then do you see their names, so that a well-known name cannot influence you.</p>
+            <p>Both start with the same instruction (system prompt), “{{system-prompt}}”, and otherwise use their default settings: votes compare models, not settings.</p>
+            <p>Before the names appear, the Arena asks whether to publish your vote. That way, nobody can publish only the votes they like. “Remember my answer” saves you the question next time. Published or not, all your votes count under “My votes” in the leaderboard, which only this browser knows.</p>
+            <p>If a model fails or you stop a round, there is nothing to vote on. If an answer gives its model away (“I am Qwen”), you can vote, but not publish.</p>
+            <p>An answer that does not come to an end is cut off: when it keeps repeating itself, turns into gibberish, or is longer than {{longest}} characters. You can vote as usual.</p>
+          </section>
+
+          <section id="about-win-share">
+            <h2 tabindex="-1">What the win share means</h2>
+            <p>64&nbsp;% means: in 100 votes against the other models, this one would win about 64.</p>
+            <p>Wins against strong models count more than wins against weak ones. A tie is half a win for each. “Both are bad” does not count.</p>
+            <p>A few votes can be luck, as with tossing a coin. So a model gets a rank only after {{needed}} votes, under “My votes” after {{needed-mine}}. Select a model in the leaderboard to see how far off its win share may be.</p>
+            <p>SAIA adds and retires models. If you are connected with an API key, the leaderboard shows since when SAIA has offered a model, which is not the date of its release, and marks it as “new” for the first {{new-days}} days. “No longer offered” means that SAIA does not list the model for your key any more. It stays in the leaderboard, and its votes still count.</p>
+            <p>For experts: a Bradley–Terry model, as Arena (formerly LMSYS) uses it, shown as the expected share of votes won against all other models, with a 95&nbsp;% interval.</p>
+          </section>
+
+          <section id="about-key">
+            <h2 tabindex="-1">SAIA and your API key</h2>
+            <p>SAIA is the platform on which GWDG runs its AI services, such as Chat AI. Institutions get access to it, not single persons. If yours has access, you can create an API key in the <a href="{{saia-keys}}" target="_blank" rel="noopener noreferrer">SAIA API keys dashboard</a>. Use a separate key just for this app: you can revoke it there at any time.</p>
+            <h3>Models</h3>
+            <p>You can choose from the open-weight models that your key can use. SAIA also offers commercial models of other providers, marked “(External)”; they are left out.</p>
+            <h3>Request limits</h3>
+            <p>SAIA limits how many requests you can send in an hour and in a day. An Arena round takes two, one for each model. The bars next to “API key” show how many are used. SAIA reports this with every answer, so the bars appear after your first prompt.</p>
+            <h3>How your API key is stored</h3>
+            <dl>
+              <div>
+                <dt>In this tab<span>sessionStorage</span></dt>
+                <dd>The default. It survives a reload. Closing the tab removes it, but reopening the closed tab can bring it back.</dd>
+              </div>
+              <div>
+                <dt>On this device<span>localStorage</span></dt>
+                <dd>Only with “Remember on this device”. It stays, for all tabs, until you select “Forget API key” or clear this site’s data.</dd>
+              </div>
+            </dl>
+            <p>Never in a cookie, and not encrypted: anyone who uses this browser profile can read it. On a shared computer, do not tick “Remember on this device”.</p>
+          </section>
+
+          <section id="about-data">
+            <h2 tabindex="-1">Your data</h2>
+            <p>SAIA Arena sets no cookies, does not track you and loads nothing from third parties. This is what is stored, and where:</p>
+            <dl>
+              <div>
+                <dt>In your browser</dt>
+                <dd>Your API key (for this tab, or for this device if you want that), your votes, whether to publish them (if you want that remembered), the names of the models and your last request limits. The app needs them to work. “Forget API key” deletes the key; clearing this site’s data deletes everything.</dd>
+              </div>
+              <div>
+                <dt>At SAIA<span>{{saia-host}}</span></dt>
+                <dd>Your browser sends your API key and your prompts directly to SAIA, a service of GWDG. SAIA also sees your IP address. The <a href="{{saia-privacy}}" target="_blank" rel="noopener noreferrer">privacy notice of GWDG</a> applies there.</dd>
+              </div>
+              <div>
+                <dt>At the vote store<span class="vote-store"></span></dt>
+                <dd>Only the votes that you publish: both model names, the vote, a random round number and the time, but nothing about you, and never your API key, prompts or answers. To limit requests and votes, your IP address stays in memory: for a minute after a request, for up to a day after a vote.<span id="other-store" hidden> Somebody else runs this vote store, for several instances of SAIA Arena. It also keeps which instance a vote came from. See “Your data” <a target="_blank" rel="noopener noreferrer">over there</a>.</span></dd>
+              </div>
+              <div class="with-imprint" hidden>
+                <dt>On this server<span id="this-server"></span></dt>
+                <dd>The web server logs IP address, time, requested address, browser and the page that linked here for each visit. These logs are deleted after about two weeks. To limit requests, your IP address also stays in memory for a minute.</dd>
+              </div>
+            </dl>
+            <p class="with-imprint" hidden>We process these data to run the app, to rank the models and to protect the server from abuse. The legal basis is our legitimate interest in doing so (Art. 6(1)(f) GDPR). You can ask us which data we have about you, have them corrected, deleted or restricted, and object to their use: write to the address in the <a href="#about-imprint">imprint</a>. You can also complain to a data protection authority.</p>
+          </section>
+
+          <section id="about-imprint" class="with-imprint" hidden>
+            <h2 tabindex="-1">Imprint</h2>
+            <p id="imprint">{{imprint}}</p>
+          </section>
+
+          <section id="about-software">
+            <h2 tabindex="-1">Software</h2>
+            <p>SAIA Arena is free software under the <a href="{{repository}}/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">European Union Public Licence 1.2 (EUPL-1.2)</a>. It includes <a href="https://marked.js.org" target="_blank" rel="noopener noreferrer">marked</a> (MIT) and <a href="https://github.com/cure53/DOMPurify" target="_blank" rel="noopener noreferrer">DOMPurify</a> (Apache-2.0 or MPL-2.0).</p>
+            <p>You can <a href="{{repository}}#run-it-yourself" target="_blank" rel="noopener noreferrer">run it on your own computer or server</a>, with your own leaderboard or as part of a <a href="{{repository}}#join-the-shared-leaderboard" target="_blank" rel="noopener noreferrer">shared one</a>.</p>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p><strong>SAIA Arena</strong> An independent project, not a service of GWDG. Licence: <a href="{{repository}}/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">EUPL-1.2</a></p>
+      <ul>
+        <li><a href="#about"><svg aria-hidden="true"><use href="#icon-about"></use></svg>About</a></li>
+        <li><a href="#about-data"><svg aria-hidden="true"><use href="#icon-data"></use></svg>Your data</a></li>
+        <li class="with-imprint" hidden><a href="#about-imprint"><svg aria-hidden="true"><use href="#icon-imprint"></use></svg>Imprint</a></li>
+        <li><a id="source" href="{{source}}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#icon-git"></use></svg>Source code <code>{{commit}}</code></a></li>
+      </ul>
+    </footer>
+
+    <dialog id="key-dialog" closedby="any" aria-labelledby="key-title">
+      <h2 id="key-title">SAIA API key</h2>
+      <p id="key-status"></p>
+      <!-- method="dialog": without our scripts, the browser would send the key to our server, as part of the address -->
+      <form id="key-form" method="dialog">
+        <input name="key" type="password" autocomplete="off" spellcheck="false" required autofocus aria-label="SAIA API key">
+        <p class="message" role="alert"></p>
+      </form>
+      <label id="key-remember"><input name="remember" form="key-form" type="checkbox"> Remember on this device</label>
+      <p id="key-note" class="hint">Your browser sends the key to SAIA only. It stays in this tab, or on this device if you want that: not on a shared computer.</p>
+      <p class="links"><a id="key-get" href="{{saia-keys}}" target="_blank" rel="noopener noreferrer">Get a key</a> <a href="#about-key">About your API key</a></p>
+      <div class="actions">
+        <button id="key-forget" type="button" class="secondary">Forget API key</button>
+        <button id="key-close" type="button" class="secondary" command="close" commandfor="key-dialog">Cancel</button>
+        <button id="key-connect" type="submit" class="primary" form="key-form">Connect</button>
+      </div>
+    </dialog>
+
+    <dialog id="inspect-dialog" closedby="any" aria-labelledby="inspect-title">
+      <h2 id="inspect-title"></h2>
+      <section>
+        <header>
+          <h3 id="inspect-request">Request</h3>
+          <button type="button" class="link copy" value="inspect-curl" aria-live="polite">Copy</button>
+        </header>
+        <p class="hint">As a command for a Linux or macOS terminal. Your API key is not in it: the command reads it from the variable <code>SAIA_API_KEY</code>.</p>
+        <pre id="inspect-curl" role="region" aria-labelledby="inspect-request" tabindex="0"></pre>
+      </section>
+      <section>
+        <header>
+          <h3 id="inspect-response">Raw response</h3>
+          <button type="button" class="link copy" value="inspect-raw" aria-live="polite">Copy</button>
+        </header>
+        <p class="hint">Status, the headers that SAIA lets a web page read, and the body as it arrived.</p>
+        <pre id="inspect-raw" role="region" aria-labelledby="inspect-response" tabindex="0"></pre>
+      </section>
+      <div class="actions">
+        <button type="button" class="secondary" command="close" commandfor="inspect-dialog" autofocus>Close</button>
+      </div>
+    </dialog>
+
+    <!-- Icons: for the links in the footer, and what a model can do besides text -->
+    <svg hidden>
+      <symbol id="icon-about" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11.5v5M12 7.7v.1"/></symbol>
+      <symbol id="icon-data" viewBox="0 0 24 24"><path d="m12 3 7.5 2.8v5.7c0 4.4-2.9 7.9-7.5 9.5-4.6-1.6-7.5-5.1-7.5-9.5V5.8z"/></symbol>
+      <symbol id="icon-imprint" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2"/><circle cx="8.3" cy="10.3" r="1.7"/><path d="M5.5 15.5c.6-2 5-2 5.6 0M14.5 10h3.5M14.5 14h3.5"/></symbol>
+      <symbol id="icon-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 7.5v9M18 10.5c0 4-6 3-10.5 6.5"/></symbol>
+      <symbol id="ability-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4.5 4"/></symbol>
+      <symbol id="ability-video" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 11 6-3.5v9l-6-3.5"/></symbol>
+      <symbol id="ability-audio" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v4"/></symbol>
+      <symbol id="ability-thought" viewBox="0 0 24 24"><path d="M12 5.5a3 3 0 0 0-5.7.5A3.5 3.5 0 0 0 4 11a3.5 3.5 0 0 0 .8 5.5A3.5 3.5 0 0 0 12 18zm0 0a3 3 0 0 1 5.7.5A3.5 3.5 0 0 1 20 11a3.5 3.5 0 0 1-.8 5.5A3.5 3.5 0 0 1 12 18M8 11.5h1.5M14.5 11.5H16"/></symbol>
+    </svg>
+
+    <!-- The sliders of all panes share these: the marks at the defaults, and the explanations -->
+    <datalist id="default-temperature"><option value="{{temperature}}"></option></datalist>
+    <datalist id="default-top-p"><option value="{{top-p}}"></option></datalist>
+    <p id="help-temperature" class="tooltip" role="tooltip" popover>How much chance decides about the next word. Low values give logical, predictable answers, high values creative and surprising ones. Far above 1, an answer can turn into endless nonsense. The slider starts at {{temperature}}, as in Chat AI.</p>
+    <p id="help-top-p" class="tooltip" role="tooltip" popover>How many words the model may choose the next one from. At 0.1 only the likeliest ones, which together have 10 % of the probability; at 1 all of them. Low values give focused answers, high values diverse ones. The slider starts at {{top-p}}, as in Chat AI.</p>
+
+    <template id="pane">
+      <article class="pane">
+        <header>
+          <h2></h2>
+          <button type="button" class="link remove" hidden>Remove</button>
+        </header>
+        <div class="config">
+          <div class="card secret">Random, shown after your vote</div>
+          <div class="choice">
+            <div class="chooser">
+              <input type="text" role="combobox" aria-label="Model" aria-autocomplete="list" aria-expanded="false" autocomplete="off" spellcheck="false">
+              <div class="card"></div>
+              <div popover="manual">
+                <div role="listbox" aria-label="Models" tabindex="-1"></div>
+                <p class="hint" role="status"></p>
+              </div>
+            </div>
+            <details class="settings">
+              <summary></summary>
+              <div>
+                <label>System prompt <textarea name="system" rows="2" placeholder="none"></textarea></label>
+                <div class="slider">
+                  <b>temp</b>
+                  <button type="button" class="help" aria-label="What is temp?" aria-describedby="help-temperature">?</button>
+                  <span class="value" aria-hidden="true"></span>
+                  <input name="temperature" type="range" aria-label="temp, from logical to creative" min="0" max="2" step="0.1" list="default-temperature">
+                  <span class="ends"><span>0 Logical</span> <span>Creative 2</span></span>
+                </div>
+                <div class="slider">
+                  <b>top_p</b>
+                  <button type="button" class="help" aria-label="What is top_p?" aria-describedby="help-top-p">?</button>
+                  <span class="value" aria-hidden="true"></span>
+                  <input name="top_p" type="range" aria-label="top_p, from focused to diverse" min="0.05" max="1" step="0.05" list="default-top-p">
+                  <span class="ends"><span>0.05 Focused</span> <span>Diverse 1</span></span>
+                </div>
+                <label>Reasoning <select name="reasoning"></select></label>
+              </div>
+            </details>
+          </div>
+        </div>
+        <div class="pane-body">
+          <p class="state">
+            <span class="spinner" aria-hidden="true"></span>
+            <span role="status"></span>
+            <!-- Not part of the announced state: a screen reader would read out every second. -->
+            <span class="clock" aria-hidden="true"></span>
+            <button type="button" class="link inspect" hidden>Inspect</button>
+          </p>
+          <details class="thinking">
+            <summary>Thinking</summary>
+            <div class="thinking-text" tabindex="0"></div>
+          </details>
+          <div class="answer"></div>
+          <p class="message"></p>
+        </div>
+      </article>
+    </template>
+  </body>
+</html>

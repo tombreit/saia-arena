@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: Thomas Breitner
+#
+# SPDX-License-Identifier: CC0-1.0
+
+# The image needs package.json, config/, server/ and site/ only, and from .git which commit this is.
+# .dockerignore is a link to this file: Docker only knows that name.
+*
+!/package.json
+!/config
+!/server
+!/site
+!/.git/HEAD
+!/.git/packed-refs
+!/.git/refs/heads

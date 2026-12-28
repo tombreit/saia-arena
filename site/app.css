@@ -1,0 +1,1540 @@
+/* SPDX-FileCopyrightText: Thomas Breitner
+ *
+ * SPDX-License-Identifier: EUPL-1.2 */
+
+/* Base, controls, then the page from top to bottom. Everything about a part stands in one place, also how it changes on
+   smaller screens: at 72rem the votes get narrower, at 56rem header and vote bar no longer fit into one line, below
+   40rem are phones.
+   All distances are 0.25, 0.5, 0.75, 1, 1.25 or 2rem. */
+
+:root {
+  color-scheme: light dark;
+  /* The colours of the SAIA dashboard (saia.gwdg.de) */
+  --page: light-dark(#f6f6f8, #17171a);
+  --raised: light-dark(#ffffff, #1f1f23); /* header, cards, dialogs */
+  --soft: light-dark(#efeff2, #121215); /* code, thinking */
+  --field: light-dark(#ffffff, #121215);
+  --ink: light-dark(#1a1a1f, #ececef);
+  --muted: light-dark(#5c5c66, #a2a2ac);
+  --line: light-dark(#e1e1e6, #33333a);
+  --control: light-dark(#84848e, #77777f);
+  --disabled: color-mix(in oklab, var(--muted) 65%, transparent);
+  --accent: light-dark(#5b4e9e, #a79cd2); /* links, focus, underlines */
+  --fill: light-dark(#5b4e9e, #8578be); /* chosen chip */
+  --on-fill: light-dark(#ffffff, #121215);
+  --chosen: color-mix(in oklab, var(--accent) 14%, var(--raised)); /* behind a chosen vote, a changed setting */
+  /* Amber, the hue of "unofficial", marks what to press next: strong in a main button, pale in a group of equal
+     ones. */
+  --action: light-dark(#f2b13d, #e5aa3e);
+  --on-action: light-dark(#2b1c00, #1d1300);
+  --action-soft: light-dark(#fdf3df, #342b19);
+  --warning: light-dark(#f7f2e8, #3a2f18);
+  --warning-ink: light-dark(#8a6112, #e0b04a);
+  --warning-line: #b07d18;
+  --edge: clamp(1rem, 2.4vw, 2rem);
+  --inside: calc(100vw - 2 * var(--edge)); /* the page without its edges */
+  --header: 3.5rem;
+  --round: 6px;
+  /* Four sizes: headings 1.1875rem, and these three. Bold (600) is only for headings, model names and chosen values;
+     what one can press or fill in is 500. */
+  --text: 0.9375rem;
+  --small: 0.8125rem;
+  --tiny: 0.75rem;
+  --shadow: 0 12px 32px -8px rgb(28 24 48 / 0.28), 0 2px 6px -2px rgb(28 24 48 / 0.14);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--page);
+  color: var(--ink);
+  font:
+    var(--text) / 1.6 system-ui,
+    sans-serif;
+  overflow-wrap: break-word;
+  accent-color: var(--accent);
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+dl,
+dd {
+  margin: 0;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+b,
+strong {
+  font-weight: 600;
+}
+h1,
+h2 {
+  font-size: 1.1875rem;
+  line-height: 1.3;
+}
+h3,
+h4,
+h5,
+h6 {
+  font-size: var(--text);
+}
+a {
+  color: var(--accent);
+}
+a,
+button {
+  text-underline-offset: 0.18em;
+}
+code,
+pre,
+.id {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+}
+label {
+  font-size: var(--small);
+  font-weight: 500;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+button,
+select,
+summary,
+[type="range"] {
+  cursor: pointer;
+}
+:disabled {
+  cursor: default;
+}
+summary {
+  width: fit-content;
+}
+table {
+  border-collapse: collapse;
+}
+th,
+td {
+  font-weight: 400;
+  text-align: left;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+/* Icons, drawn in index.html */
+svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Text exactly as a model or this page wrote it */
+pre,
+.thinking-text {
+  overflow: auto;
+  margin: 0.5rem 0 0;
+  padding: 0.75rem;
+  border-radius: var(--round);
+  background: var(--soft);
+  font-size: var(--small);
+  white-space: pre-wrap;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.number {
+  text-align: right;
+}
+/* Digits of the same width: numbers below each other, or numbers that change */
+.number,
+.result td,
+.clock,
+.value,
+#limits-button,
+#limits-tooltip table {
+  font-variant-numeric: tabular-nums;
+}
+.scroll {
+  overflow-x: auto;
+}
+.hint {
+  font-size: var(--small);
+  color: var(--muted);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  font-size: var(--small);
+}
+.emoji {
+  margin-right: 0.5rem;
+}
+.keys {
+  @media (pointer: coarse) {
+    display: none;
+  }
+}
+
+/* What lies above the page */
+.tooltip,
+.chooser [popover],
+#limits-panel,
+dialog {
+  max-width: var(--inside);
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+/* Controls */
+
+.primary,
+.secondary {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  background: var(--raised);
+  font-size: var(--small);
+  font-weight: 500;
+}
+.primary {
+  border-color: var(--warning-line);
+  background: var(--action);
+  color: var(--on-action);
+}
+.link {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.add,
+.remove,
+.copy {
+  font-size: var(--small);
+}
+:is(.primary, .secondary, .link):disabled {
+  opacity: 0.5;
+}
+/* Touch screens keep :hover after a tap, which would look like a choice. */
+@media (hover: hover) {
+  .primary:enabled:hover {
+    background: color-mix(in oklab, var(--action) 88%, var(--warning-line));
+  }
+  .secondary:enabled:hover {
+    border-color: var(--control);
+  }
+}
+/* The next step glows: a prompt to send, then the vote, then the question whether to publish it. Beside answers that
+   somebody reads, it calms down after a few seconds. */
+.primary[data-ready],
+.choices:has(:enabled) {
+  --glow:
+    0 0 0 3px color-mix(in oklab, var(--action) 32%, transparent),
+    0 0 16px 2px color-mix(in oklab, var(--action) 60%, transparent);
+  animation: ready 2.6s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    box-shadow: var(--glow);
+  }
+}
+.choices:has(:enabled) {
+  animation-iteration-count: 3;
+}
+@keyframes ready {
+  50% {
+    box-shadow: var(--glow);
+  }
+}
+.actions,
+.switch {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.switch [aria-pressed="true"] {
+  border-color: var(--fill);
+  background: var(--fill);
+  color: var(--on-fill);
+}
+
+/* One frame around several buttons: API key and limits, votes, publishing */
+.account,
+.choices {
+  overflow: clip;
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  button {
+    padding: 0.5rem 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+    &:focus-visible {
+      outline-offset: -3px;
+      border-radius: var(--round);
+    }
+  }
+  button + button {
+    border-left: 1px solid;
+    border-color: inherit;
+  }
+}
+
+input:not([type="checkbox"], [type="range"]),
+select,
+textarea {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--control);
+  border-radius: var(--round);
+  background: var(--field);
+  font-weight: 400;
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+/* Grows with its text */
+textarea {
+  display: block;
+  min-height: calc(2lh + 1rem);
+  max-height: 50vh;
+  resize: none;
+  field-sizing: content;
+}
+/* Here the box around it is the field. */
+.composer,
+.chooser {
+  border: 1px solid var(--control);
+  border-radius: var(--round);
+  background: var(--field);
+  &:has(:is(input, textarea):focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  :is(input, textarea) {
+    border: 0;
+    background: none;
+    outline: none;
+  }
+}
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+label:has([type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 400;
+  input {
+    margin: 0;
+  }
+}
+
+.message {
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--warning-line);
+  border-radius: var(--round);
+  background: var(--warning);
+  font-size: var(--small);
+  text-align: left;
+  &:empty {
+    display: none;
+  }
+}
+
+.spinner {
+  display: inline-block;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.5rem;
+  vertical-align: -0.2em;
+  border: 2.5px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  .primary & {
+    border-color: color-mix(in oklab, var(--on-action) 35%, transparent);
+    border-top-color: var(--on-action);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* Flat and thin in every browser. Each names the filled part differently, and a list of both would be invalid in
+   each. */
+progress {
+  appearance: none;
+  width: 3.5rem;
+  height: 0.25rem;
+  overflow: clip;
+  border: 0;
+  border-radius: 99px;
+  background: var(--line);
+  color: var(--accent);
+  vertical-align: middle;
+  &::-webkit-progress-bar {
+    background: none;
+  }
+  &::-webkit-progress-value {
+    background: currentcolor;
+  }
+  &::-moz-progress-bar {
+    background: currentcolor;
+  }
+}
+[data-low] {
+  color: var(--warning-ink);
+  progress {
+    color: var(--warning-line);
+  }
+}
+
+.pill,
+.badge {
+  padding: 0 0.5rem;
+  border-radius: 99px;
+  font-size: var(--tiny);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.pill {
+  background: var(--warning);
+  color: var(--warning-ink);
+  text-decoration: none;
+  &:hover {
+    text-decoration: underline;
+  }
+}
+/* A fact about a model, nothing to press or to be warned of: so neither amber nor violet. */
+.badge {
+  display: inline-block;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--muted);
+  &[data-kind="new"] {
+    border-color: var(--control);
+    color: var(--ink);
+  }
+}
+
+/* Header and footer */
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem var(--edge);
+  min-height: var(--header);
+  padding: 0 var(--edge);
+  border-bottom: 1px solid var(--line);
+  background: var(--raised);
+  @media (width <= 56rem) {
+    padding-top: 0.5rem;
+  }
+}
+.brand {
+  font-weight: 600;
+  color: inherit;
+  text-decoration: none;
+}
+.brand-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  @media (width <= 40rem) {
+    flex-direction: column;
+    align-items: start;
+    gap: 0;
+  }
+}
+.views {
+  align-self: stretch;
+  display: flex;
+  gap: var(--edge);
+  font-size: var(--small);
+  font-weight: 500;
+  a {
+    display: flex;
+    align-items: center;
+    padding-block: 0.5rem;
+    border-bottom: 3px solid transparent;
+    color: var(--muted);
+    text-decoration: none;
+    &:hover,
+    &[aria-current] {
+      color: var(--ink);
+    }
+    &[aria-current] {
+      border-color: var(--accent);
+    }
+  }
+  .emoji {
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+  @media (width <= 56rem) {
+    order: 3;
+    width: 100%;
+  }
+  @media (width <= 40rem) {
+    gap: 0.5rem;
+    .emoji {
+      margin-right: 0.25rem;
+    }
+  }
+}
+/* So nothing has to say whose limits they are. */
+.account {
+  display: flex;
+  margin-left: auto;
+  font-size: var(--small);
+  button:hover {
+    background: var(--soft);
+  }
+  /* Beside the limits, there is only room for the emoji on phones. */
+  @media (width <= 40rem) {
+    &:has(#limits-button:not([hidden]) .limit) {
+      .emoji {
+        margin: 0;
+      }
+      .label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+    }
+  }
+}
+/* A row per limit: period, bar, used/limit */
+#limits-button {
+  color: var(--muted);
+  font-weight: 400;
+  &:has(.limit) {
+    display: grid;
+    grid-template-columns: auto auto auto;
+    align-content: center;
+    gap: 0 0.5rem;
+    padding-block: 0.25rem;
+    font-size: var(--tiny);
+    line-height: 1.25;
+    text-align: left;
+  }
+  .limit {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+}
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding: 1rem var(--edge);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--small);
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  strong {
+    color: var(--ink);
+  }
+  a {
+    color: inherit;
+    text-decoration-color: var(--control);
+    &:is(:hover, [aria-current]) {
+      color: var(--ink);
+    }
+  }
+  svg {
+    margin-right: 0.25rem;
+    vertical-align: -0.2em;
+  }
+  code {
+    font-size: var(--tiny);
+  }
+}
+
+/* Above the page: tooltips, limits, dialogs */
+
+.tooltip {
+  position: fixed;
+  position-anchor: auto; /* the button it describes */
+  position-area: top span-all;
+  position-try-fallbacks: flip-block;
+  inset: auto;
+  width: max-content;
+  max-width: min(24rem, var(--inside));
+  margin: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: var(--small);
+}
+#limits-tooltip {
+  :is(th, td) {
+    padding-right: 1rem;
+  }
+  td:last-child {
+    color: var(--muted);
+  }
+}
+#limits-panel,
+dialog {
+  max-height: calc(100vh - 5rem);
+  overflow: auto;
+  padding: 1.25rem;
+}
+#limits-panel {
+  position: fixed;
+  position-anchor: auto; /* the button that opens it */
+  inset: calc(anchor(bottom) + 0.5rem) var(--edge) auto auto;
+  width: 29rem;
+  table {
+    width: 100%;
+    font-size: var(--small);
+  }
+  :is(th, td) {
+    padding: 0.25rem 1rem 0.25rem 0;
+  }
+  thead {
+    color: var(--muted);
+  }
+  .number {
+    white-space: nowrap;
+  }
+  @media (width <= 40rem) {
+    :is(th, td):nth-child(2) {
+      display: none;
+    }
+  }
+}
+#limits-tooltip,
+#limits-panel {
+  th::first-letter {
+    text-transform: uppercase;
+  }
+  :is(th, td):last-child {
+    padding-right: 0;
+  }
+}
+#limits-panel,
+#key-dialog {
+  > * + * {
+    margin-top: 0.75rem;
+  }
+}
+dialog {
+  width: 36rem;
+  padding-bottom: 0;
+  &::backdrop {
+    background: rgb(0 0 0 / 0.45);
+  }
+  /* Always in view, also when the text above has to scroll. */
+  .actions {
+    position: sticky;
+    bottom: 0;
+    justify-content: flex-end;
+    margin-inline: -1.25rem;
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--line);
+    background: var(--raised);
+  }
+}
+#inspect-dialog {
+  width: 60rem;
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 1.25rem;
+  }
+  pre {
+    max-height: max(12rem, 34vh);
+    overflow-wrap: anywhere;
+  }
+  @media (width >= 64rem) {
+    width: 84rem;
+    &[open] {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 1.25rem;
+    }
+    > :is(h2, .actions) {
+      grid-column: 1 / -1;
+    }
+    section {
+      display: grid;
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+      min-width: 0;
+    }
+    pre {
+      height: max(10rem, 100vh - 21rem);
+      max-height: none;
+    }
+  }
+}
+
+/* The views: what belongs to all panes stands in one centered column. The panes are one sheet with a line in the
+   middle, and vote bar and result table keep to that line. */
+
+main {
+  flex: 1;
+}
+.view {
+  padding: 1.25rem var(--edge) 2rem;
+}
+/* The Arena fills the window, so that the vote bar sticks to its bottom also below short answers. */
+#view-arena {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - var(--header));
+  padding-bottom: 0;
+  .panes {
+    flex-grow: 1;
+  }
+  .next {
+    padding-bottom: 2rem;
+  }
+}
+.column {
+  width: 100%;
+  max-width: 46rem;
+  margin-inline: auto;
+  text-align: center;
+}
+.intro {
+  color: var(--muted);
+  font-size: var(--small);
+  text-wrap: balance;
+}
+/* One field for the prompt and its button. "Stop" appears beside the button, so that a double click cannot hit it. */
+.composer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0 0.5rem;
+  margin-top: 0.75rem;
+  padding: 0 0.5rem 0.5rem 0;
+  text-align: left;
+  label {
+    grid-column: 1 / -1;
+  }
+  textarea {
+    font-size: var(--text);
+    /* iOS zooms in on smaller fields. */
+    @media (pointer: coarse) {
+      font-size: 1rem;
+    }
+  }
+  .hint {
+    padding-left: 0.75rem;
+  }
+  .primary {
+    grid-column: 3;
+  }
+}
+
+.panes {
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 2), minmax(0, 1fr));
+  gap: 1px;
+  margin-top: 1rem;
+  overflow: clip;
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  background: var(--line); /* seen through the gaps: the lines between the panes */
+  &[data-count="3"] {
+    --columns: 3;
+    @media (width <= 60rem) {
+      --columns: 2;
+      > :last-child {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+  &[data-count="4"] {
+    --columns: 4;
+    @media (width <= 80rem) {
+      --columns: 2;
+    }
+  }
+  /* On phones, panes to swipe between instead of one endless column */
+  @media (width <= 40rem) {
+    display: flex;
+    gap: 0.75rem;
+    margin-inline: calc(-1 * var(--edge));
+    padding-inline: var(--edge);
+    overflow-x: auto;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--edge);
+  }
+}
+.pane {
+  min-width: 0;
+  min-height: 14rem;
+  background: var(--raised);
+  > header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0.75rem 1rem 0;
+  }
+  h2 {
+    font-size: var(--text);
+  }
+  @media (width <= 40rem) {
+    flex: 0 0 88%;
+    border: 1px solid var(--line);
+    border-radius: var(--round);
+    scroll-snap-align: start;
+  }
+}
+.config {
+  padding: 0.25rem 1rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+/* In the Arena there is nothing to configure: letter and model share one line. */
+.pane:has(> .config > .secret) {
+  display: grid;
+  grid-template: auto 1fr / auto minmax(0, 1fr);
+  > header {
+    align-items: center;
+    padding-block: 0.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+  > .config {
+    padding: 0.25rem 1rem 0.25rem 0;
+  }
+  > .pane-body {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A model as in SAIA's own list: load, name, id, abilities */
+.card {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  color: var(--muted);
+  font-size: var(--tiny);
+  line-height: 1.4;
+  .names {
+    flex: 1;
+    min-width: 0;
+  }
+  strong {
+    display: block;
+    color: var(--ink);
+    font-size: var(--small);
+  }
+  svg {
+    display: block;
+  }
+  .abilities {
+    display: flex;
+    gap: 0.25rem;
+  }
+}
+.id {
+  overflow-wrap: anywhere;
+}
+
+/* The chosen model lies on top of the text field until the list below it opens. */
+.chooser {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 3rem;
+  scroll-margin-top: 1rem;
+  anchor-name: --chooser;
+  anchor-scope: --chooser;
+  > input,
+  > .card {
+    grid-area: 1 / 1;
+    padding: 0.25rem 2rem 0.25rem 0.75rem;
+  }
+  > .card {
+    z-index: 1;
+    cursor: pointer;
+    :is(strong, .id) {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .id {
+      display: block;
+    }
+  }
+  > .card:empty,
+  &:has(:popover-open) > .card {
+    display: none;
+  }
+  &:has(> .card:not(:empty)):not(:has(:popover-open)) > input {
+    opacity: 0;
+  }
+  &::after {
+    content: "▾";
+    grid-area: 1 / 1;
+    place-self: center end;
+    margin-right: 0.75rem;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  &:has(:disabled) {
+    > .card {
+      cursor: default;
+    }
+    &::after {
+      display: none;
+    }
+  }
+  [popover] {
+    position: fixed;
+    position-anchor: --chooser;
+    inset: calc(anchor(bottom) + 0.25rem) auto auto anchor(left);
+    position-try-fallbacks: flip-block;
+    width: anchor-size(width);
+    margin: 0;
+    padding: 0;
+  }
+  [role="listbox"] {
+    max-height: min(20rem, 40vh);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0.25rem;
+  }
+  .family {
+    padding: 0.5rem 0.5rem 0;
+    color: var(--muted);
+    font-size: var(--tiny);
+    font-weight: 500;
+  }
+  [role="option"] {
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--round);
+    cursor: pointer;
+    scroll-margin-block: 2rem 0.25rem;
+    &:hover {
+      background: color-mix(in srgb, var(--soft) 60%, transparent);
+    }
+    &[data-active] {
+      background: var(--soft);
+    }
+    &[aria-selected="true"] strong {
+      color: var(--accent);
+    }
+  }
+  .hint {
+    padding: 0.5rem;
+    &:empty {
+      display: none;
+    }
+  }
+}
+
+/* Signal bars: the more bars, the more room the model has */
+.load {
+  display: inline-flex;
+  flex: none;
+  align-items: end;
+  gap: 2px;
+  height: 1rem;
+  i {
+    width: 4px;
+    height: 100%;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--ink) 25%, transparent);
+  }
+  i:nth-child(1) {
+    height: 0.375rem;
+  }
+  i:nth-child(2) {
+    height: 0.5rem;
+  }
+  i:nth-child(3) {
+    height: 0.75rem;
+  }
+  &[data-load="low"] i {
+    background: light-dark(#059669, #10b981);
+  }
+  &[data-load="medium"] i:nth-child(-n + 3) {
+    background: light-dark(#a16207, #eab308);
+  }
+  &[data-load="high"] i:nth-child(-n + 2) {
+    background: light-dark(#ea580c, #f97316);
+  }
+  &[data-load="very high"] i:first-child {
+    background: light-dark(#dc2626, #ef4444);
+  }
+}
+
+.settings {
+  margin-top: 0.5rem;
+  font-size: var(--small);
+  summary {
+    color: var(--muted);
+  }
+  .pill {
+    background: var(--chosen);
+    color: var(--accent);
+  }
+  > div {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 0.5rem 1.25rem;
+    margin-top: 0.5rem;
+  }
+  label:has(textarea) {
+    grid-column: 1 / -1;
+  }
+  :is(select, textarea) {
+    margin-top: 0.25rem;
+  }
+}
+.slider {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  align-content: start;
+  column-gap: 0.5rem;
+  > input,
+  .ends {
+    grid-column: 1 / -1;
+  }
+  > input {
+    width: 100%;
+    margin: 0.25rem 0;
+  }
+  b {
+    font-weight: 500;
+  }
+  .value {
+    font-weight: 600;
+  }
+  .ends {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: var(--tiny);
+  }
+}
+.help {
+  justify-self: start;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid var(--control);
+  border-radius: 50%;
+  color: var(--muted);
+  font-size: var(--tiny);
+  line-height: 1;
+}
+
+.pane-body {
+  min-width: 0;
+  padding: 0.75rem 1rem 1rem;
+}
+.state {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: var(--small);
+}
+.clock {
+  margin-left: 0.25rem;
+}
+.inspect {
+  margin-left: auto;
+}
+.add {
+  display: block;
+  margin: 0.75rem auto 0;
+}
+
+.thinking {
+  margin-top: 0.75rem;
+  font-size: var(--small);
+  color: var(--muted);
+}
+.thinking-text {
+  max-height: 20rem;
+}
+
+/* Distances in em: they belong to the text. */
+.answer {
+  max-width: 46rem;
+  margin-top: 0.75rem;
+  :is(h1, h2, h3, h4, h5, h6) {
+    margin: 1.25em 0 0.5em;
+  }
+  :is(p, ul, ol, pre, table, blockquote) {
+    margin: 0 0 0.75em;
+  }
+  :is(ul, ol) {
+    padding-left: 1.5em;
+  }
+  li > :is(ul, ol) {
+    margin-bottom: 0;
+  }
+  code {
+    padding: 0 0.25em;
+    border-radius: 4px;
+    background: var(--soft);
+    font-size: var(--small);
+  }
+  pre {
+    white-space: pre;
+  }
+  pre code {
+    padding: 0;
+  }
+  blockquote {
+    padding-left: 0.75em;
+    border-left: 3px solid var(--line);
+  }
+  table {
+    display: block;
+    overflow-x: auto;
+  }
+  :is(th, td) {
+    padding: 0.25em 0.75em;
+    border: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th {
+    font-weight: 600;
+  }
+  hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 1.25em 0;
+  }
+  .plain {
+    white-space: pre-wrap;
+  }
+  .target {
+    color: var(--muted);
+    font-size: var(--small);
+  }
+  > :first-child {
+    margin-top: 0;
+  }
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+/* Below the panes: vote, result, next step */
+
+/* One control in two steps, linked by a line. On wide screens, question, votes and publishing stand in one row and the
+   notes in a second one, and the middle of the votes is the line between the panes. On others, all stand in one
+   column. */
+.vote {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 32rem);
+  justify-content: center;
+  gap: 0.25rem 1.25rem;
+  margin: 1rem calc(-1 * var(--edge)) 0;
+  padding: 0.5rem var(--edge);
+  border-block: 1px solid var(--line);
+  background: var(--raised);
+  @media (width > 56rem) {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+}
+.step {
+  display: contents;
+  font-size: var(--tiny);
+  p {
+    text-align: center;
+  }
+  b {
+    font-size: var(--small);
+    line-height: 1.3;
+  } /* two lines are not higher than the votes */
+  .note {
+    color: var(--muted);
+  }
+  @media (width > 56rem) {
+    p {
+      display: contents;
+      text-align: left;
+    }
+    b {
+      grid-area: 1 / 1;
+      align-self: end;
+      font-size: var(--text);
+    }
+    .note {
+      grid-area: 2 / 1 / 3 / 3;
+    }
+  }
+}
+.choices {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    &:disabled {
+      color: var(--disabled);
+    }
+    &[aria-pressed="true"] {
+      background: var(--chosen);
+      color: var(--accent);
+    }
+  }
+  &:has(:enabled) {
+    border-color: var(--warning-line);
+    background: var(--action-soft);
+  }
+  @media (hover: hover) {
+    button:enabled:hover {
+      background: color-mix(in oklab, var(--action) 45%, var(--action-soft));
+    }
+  }
+}
+.votes .emoji,
+.results h2 .emoji {
+  font-size: 1.75rem;
+  line-height: 1;
+  vertical-align: -0.2em;
+}
+.votes {
+  :disabled:not([aria-pressed="true"]) .emoji {
+    filter: grayscale(1);
+    opacity: 0.5;
+  }
+  @media (width > 56rem) {
+    grid-area: 1 / 2;
+  }
+  @media (width <= 72rem) {
+    button {
+      flex-direction: column;
+      padding: 0.25rem 0.5rem;
+      font-size: var(--tiny);
+    }
+    .emoji {
+      margin: 0;
+    }
+  }
+}
+.publish {
+  font-size: var(--small);
+  label {
+    font-size: var(--tiny);
+    white-space: nowrap;
+  }
+  label:has(:disabled) {
+    color: var(--disabled);
+  }
+  @media (width <= 56rem) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-self: center;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+  }
+  @media (width <= 40rem) {
+    button {
+      padding-inline: 0.25rem;
+    }
+  }
+  @media (width > 56rem) {
+    position: relative;
+    grid-area: 1 / 3 / 3 / 4;
+    display: grid;
+    grid-template-rows: subgrid;
+    justify-self: start;
+    /* The line from the votes */
+    &::before {
+      content: "";
+      position: absolute;
+      grid-area: 1 / 1 / 2 / 2;
+      top: 50%;
+      right: 100%;
+      width: 1.25rem;
+      border-top: 1px solid var(--line);
+    }
+  }
+}
+
+.results,
+.next {
+  margin-top: 1.25rem;
+  text-align: center;
+}
+.next {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  p:not(:empty) {
+    margin-bottom: 0.75rem;
+  }
+}
+.sent {
+  margin-top: 0.5rem;
+  font-size: var(--small);
+  summary {
+    margin-inline: auto;
+    color: var(--muted);
+  }
+  pre {
+    max-width: 46rem;
+    margin-inline: auto;
+    text-align: left;
+  }
+}
+
+.result {
+  margin: 0.75rem auto;
+  :is(th, td) {
+    padding: 0.25rem 0.75rem;
+    text-align: right;
+    vertical-align: top;
+  }
+  thead th {
+    font-weight: 600;
+  }
+  thead span {
+    display: block;
+    color: var(--muted);
+    font-size: var(--small);
+    font-weight: 400;
+  }
+  tbody tr {
+    border-top: 1px solid var(--line);
+  }
+  tbody th {
+    padding-left: 0;
+    color: var(--muted);
+    text-align: left;
+    white-space: nowrap;
+  }
+  /* Two models: the values meet at a line, and on wide screens that line is the middle of the page. */
+  &[data-count="2"] {
+    :is(thead th, td):last-child {
+      text-align: left;
+      border-left: 2px solid var(--control);
+    }
+    @media (width >= 56rem) {
+      table-layout: fixed;
+      width: 38rem;
+      translate: -5rem;
+      tr > :first-child {
+        width: 10rem;
+      }
+    }
+  }
+}
+
+/* Leaderboard */
+
+.sheet {
+  margin-top: 1.25rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  background: var(--raised);
+  &:has(> [hidden]) {
+    display: none;
+  }
+}
+/* A row can open a second table (.record). The rules of the first one end there. */
+@scope (.ranking) to (.record) {
+  :scope {
+    width: 100%;
+  }
+  th,
+  td {
+    padding: 0.5rem 1rem 0.5rem 0;
+  }
+  thead th {
+    color: var(--muted);
+    font-size: var(--small);
+    white-space: nowrap;
+  }
+  tbody tr:first-child > * {
+    border-top: 1px solid var(--line);
+  }
+  .number {
+    padding-inline: 1rem 0;
+  }
+  .rank {
+    width: 3rem;
+  }
+  .id {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.5rem;
+    color: var(--muted);
+    font-size: var(--tiny);
+    line-height: 1.4;
+    > span {
+      font-family: system-ui, sans-serif;
+    }
+    time {
+      white-space: nowrap;
+    }
+  }
+  @media (width <= 40rem) {
+    thead .emoji {
+      display: none;
+    }
+    tbody th {
+      width: 100%;
+    }
+    .number {
+      padding-left: 0.5rem;
+    }
+    .badge {
+      white-space: normal;
+    }
+  }
+}
+.medal {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.model {
+  font-weight: 600;
+  text-align: left;
+  &:hover,
+  &[aria-expanded="true"] {
+    text-decoration: underline;
+  }
+}
+.record {
+  padding: 0 0 0 3rem;
+  @media (width <= 40rem) {
+    padding-left: 0;
+  }
+}
+.opponents {
+  margin: 0.5rem 0 0.75rem;
+  font-size: var(--small);
+  thead {
+    color: var(--muted);
+  }
+  :is(th, td) {
+    padding-right: 0.75rem;
+  }
+}
+.others,
+#view-leaderboard .links {
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+/* About: text to read, so in shorter lines */
+
+#view-about {
+  .column {
+    max-width: 40rem;
+    text-align: left;
+  }
+  section {
+    margin-top: 2rem;
+  }
+  h2 {
+    scroll-margin-top: 1rem;
+  }
+  h3 {
+    margin-top: 1.25rem;
+  }
+  p,
+  nav {
+    margin-top: 0.5rem;
+  }
+  dl {
+    margin-top: 0.5rem;
+    border-top: 1px solid var(--line);
+    font-size: var(--small);
+  }
+  dl > div {
+    display: grid;
+    grid-template-columns: 2fr 5fr;
+    gap: 0 1.25rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--line);
+    @media (width <= 40rem) {
+      grid-template-columns: 1fr;
+    }
+  }
+  dt {
+    font-weight: 500;
+  }
+  dt span {
+    display: block;
+    color: var(--muted);
+    font-weight: 400;
+  }
+}
+#imprint {
+  white-space: pre-line;
+}

@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Thomas Breitner
+#
+# SPDX-License-Identifier: EUPL-1.2
+
+version = 1
+
+[[annotations]]
+SPDX-FileCopyrightText = "Thomas Breitner"
+SPDX-License-Identifier = "CC0-1.0"
+path = "package.json"
+
+[[annotations]]
+SPDX-FileCopyrightText = "Thomas Breitner"
+SPDX-License-Identifier = "EUPL-1.2"
+path = "logo*.png"
+
+[[annotations]]
+SPDX-FileCopyrightText = "2018-2026 MarkedJS, 2011-2018 Christopher Jeffrey"
+SPDX-License-Identifier = "MIT"
+path = "site/vendor/marked.*"
+
+[[annotations]]
+SPDX-FileCopyrightText = "Cure53 and other contributors"
+SPDX-License-Identifier = "Apache-2.0 OR MPL-2.0"
+path = ["site/vendor/purify.*", "site/vendor/dompurify.*"]
