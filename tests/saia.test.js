@@ -15,8 +15,8 @@ import {
   curlCommand,
   familyOf,
   findModels,
+  isInternal,
   isOffered,
-  isOpenWeight,
   isPlayable,
   loadOf,
   measure,
@@ -39,10 +39,10 @@ const event = (value) => `data: ${typeof value === "string" ? value : JSON.strin
 const delta = (value, finish = null) => event({ choices: [{ index: 0, delta: value, finish_reason: finish }] });
 
 test("external models are recognised by name, commercial ones also by id", () => {
-  assert.equal(isOpenWeight({ id: "claude-fable-5", name: "Anthropic Claude Fable 5 (External)" }), false);
-  assert.equal(isOpenWeight({ id: "some-new-model", name: "Some New Model (external)" }), false);
+  assert.equal(isInternal({ id: "claude-fable-5", name: "Anthropic Claude Fable 5 (External)" }), false);
+  assert.equal(isInternal({ id: "some-new-model", name: "Some New Model (external)" }), false);
   for (const id of ["gpt-5.5", "o3", "o3-mini", "claude-sonnet-5", "gemini-3-pro"])
-    assert.equal(isOpenWeight({ id, name: id }), false, id);
+    assert.equal(isInternal({ id, name: id }), false, id);
   for (const id of [
     "gpt-oss-120b",
     "qwen3.8-27b",
@@ -51,7 +51,7 @@ test("external models are recognised by name, commercial ones also by id", () =>
     "mistral-large-4-1t-a52b",
     "olmo-3-32b",
   ]) {
-    assert.equal(isOpenWeight({ id, name: id }), true, id);
+    assert.equal(isInternal({ id, name: id }), true, id);
   }
 });
 

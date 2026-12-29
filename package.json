@@ -1,6 +1,6 @@
 {
   "name": "saia-arena",
-  "description": "Blind comparisons and a shared leaderboard for the open-weight models on SAIA",
+  "description": "Blind comparisons and a shared leaderboard for the internal models on SAIA",
   "private": true,
   "type": "module",
   "author": "Thomas Breitner <mail@thms.de>",

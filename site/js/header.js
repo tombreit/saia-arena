@@ -14,7 +14,7 @@ import { session } from "./session.js";
 function keyStatus({ connected, kept, restoring, models }) {
   if (connected) {
     const place = kept === "device" ? "on this device, for all tabs" : "in this tab only";
-    return `Connected. Your key can use ${models.length} open-weight models. It is kept ${place}.`;
+    return `Connected. Your key can use ${models.length} internal models. It is kept ${place}.`;
   }
   if (!kept || restoring) return "";
   const problem = "This browser still stores an API key, but SAIA could not check it.";

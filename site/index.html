@@ -9,7 +9,7 @@ SPDX-License-Identifier: EUPL-1.2
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>SAIA Arena</title>
-    <meta name="description" content="Compare the open-weight models on SAIA: two answers, your vote, one leaderboard.">
+    <meta name="description" content="Compare the internal models on SAIA: two answers, your vote, one leaderboard.">
     <meta name="referrer" content="no-referrer">
     <meta name="color-scheme" content="light dark">
     <meta name="vote-store" content="{{vote-store}}">
@@ -61,7 +61,7 @@ SPDX-License-Identifier: EUPL-1.2
       <section id="view-arena" class="view">
         <div class="column">
           <h1>Which answer is better?</h1>
-          <p class="intro">Two random open-weight models on SAIA answer your prompt. Vote first, then see their names. <a href="#about-arena">How it works</a></p>
+          <p class="intro">Two random internal models on SAIA answer your prompt. Vote first, then see their names. <a href="#about-arena">How it works</a></p>
           <form>
             <div class="composer">
               <label><span class="visually-hidden">Prompt</span> <textarea rows="2" placeholder="Ask something you can judge yourself"></textarea></label>
@@ -178,7 +178,7 @@ SPDX-License-Identifier: EUPL-1.2
       <section id="view-about" class="view" hidden>
         <div class="column">
           <h1>About this project</h1>
-          <p>Which open-weight model on SAIA gives the better answers? SAIA Arena shows you two of them side by side, without names, and collects the votes in one leaderboard. It is an independent project, not a service of GWDG and not endorsed by its author’s employer.</p>
+          <p>Which internal model on SAIA gives the better answers? SAIA Arena shows you two of them side by side, without names, and collects the votes in one leaderboard. It is an independent project, not a service of GWDG and not endorsed by its author’s employer.</p>
           <nav class="links" aria-label="Sections">
             <a href="#about-arena">Arena</a>
             <a href="#about-win-share">Win share</a>
@@ -210,7 +210,7 @@ SPDX-License-Identifier: EUPL-1.2
             <h2 tabindex="-1">SAIA and your API key</h2>
             <p>SAIA is the platform on which GWDG runs its AI services, such as Chat AI. Institutions get access to it, not single persons. If yours has access, you can create an API key in the <a href="{{saia-keys}}" target="_blank" rel="noopener noreferrer">SAIA API keys dashboard</a>. Use a separate key just for this app: you can revoke it there at any time.</p>
             <h3>Models</h3>
-            <p>You can choose from the open-weight models that your key can use. SAIA also offers commercial models of other providers, marked “(External)”; they are left out.</p>
+            <p>You can choose from the internal models that your key can use. That is GWDG’s word for open-weight models that run on its own hardware. SAIA also offers external models, marked “(External)”, which run at commercial providers; they are left out.</p>
             <h3>Request limits</h3>
             <p>SAIA limits how many requests you can send in an hour and in a day. An Arena round takes two, one for each model. The bars next to “API key” show how many are used. SAIA reports this with every answer, so the bars appear after your first prompt.</p>
             <h3>How your API key is stored</h3>

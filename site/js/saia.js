@@ -7,14 +7,15 @@
 import { COMMERCIAL, DEFAULTS, LONGEST, NEW_DAYS, REASONING, SAIA, SYSTEM_PROMPT } from "../../config/arena.js";
 import { runaway } from "./answer.js";
 
-export function isOpenWeight({ id, name = "" }) {
+/** GWDG's word for the open-weight models that it runs itself. The others are external. */
+export function isInternal({ id, name = "" }) {
   return !/\(external\)/i.test(name) && !COMMERCIAL.test(id);
 }
 
-/** Open-weight, and turns text into text. */
+/** Internal, and turns text into text. */
 export function isOffered(model) {
   const { input = ["text"], output = ["text"] } = model;
-  return isOpenWeight(model) && input.includes("text") && output.includes("text");
+  return isInternal(model) && input.includes("text") && output.includes("text");
 }
 
 /** Accepts requests at the moment, too. */
@@ -153,7 +154,7 @@ async function request(path, apiKey, init = {}) {
   }
 }
 
-/** The open-weight models that SAIA offers for this key, sorted by name. Some may be unavailable: see `isPlayable`. */
+/** The internal models that SAIA offers for this key, sorted by name. Some may be unavailable: see `isPlayable`. */
 export async function fetchModels(apiKey, signal) {
   const response = await request("/models", apiKey, { signal });
   if (!response.ok) throw await errorFrom(response);

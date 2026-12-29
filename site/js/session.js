@@ -90,7 +90,7 @@ class Session extends EventTarget {
 
   #take(offered) {
     const models = offered.filter(isPlayable);
-    if (models.length < 2) throw new Error("This API key gives access to fewer than two open-weight models.");
+    if (models.length < 2) throw new Error("This API key gives access to fewer than two internal models.");
     this.offered = offered;
     this.models = models;
     this.loadedAt = Date.now();

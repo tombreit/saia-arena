@@ -6,7 +6,7 @@ SPDX-License-Identifier: CC0-1.0
 
 # saia-arena
 
-Blind comparisons and a shared leaderboard for the open-weight models on SAIA (GWDG). See `README.md`.
+Blind comparisons and a shared leaderboard for the internal models on SAIA (GWDG). See `README.md`.
 
 ## Tech stack
 
@@ -114,6 +114,8 @@ Blind comparisons and a shared leaderboard for the open-weight models on SAIA (G
 - The look follows the SAIA dashboard (`saia.gwdg.de`): its colours, shapes and model entries, written fresh as the
   variables on top of `app.css`. No code from there, no SAIA or GWDG logo, and "unofficial" stays next to the name: the
   page asks for API keys and must not pass for the official site
+- The models here are "internal", as GWDG calls them, in contrast to "(External)": use this word everywhere. Only About
+  (`#about-key`) and README ("How it decides") explain it: open-weight models that run on GWDG's own hardware
 - No advertising for SAIA. About says what somebody needs to get and use a key, and nothing that GWDG does not say itself.
   The footer is about this project only: name, "not a service of GWDG", licence, About, "Your data", imprint, source code.
   README and About also say that its author's employer does not endorse it, without a name

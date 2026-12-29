@@ -6,6 +6,10 @@ SPDX-License-Identifier: EUPL-1.2
 
 # News
 
+## Small improvements, December 2026
+
+- The open-weight models are now called "internal" models, as GWDG calls them
+
 ## First public version, December 2026
 
 - Arena: two random open-weight models answer the same prompt. You vote, then you see their names, tokens and times

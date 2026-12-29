@@ -8,7 +8,7 @@ SPDX-License-Identifier: EUPL-1.2
 
 ![Two speech bubbles that look at each other](logo-thumbnail.png)
 
-Compare the open-weight models on [SAIA](https://docs.ai.gwdg.de/en/services/saia/), the AI platform of GWDG: two blind
+Compare the internal models on [SAIA](https://docs.ai.gwdg.de/en/services/saia/), the AI platform of GWDG: two blind
 answers, your vote, one shared leaderboard.
 
 - **Arena**: two random models answer the same prompt. You vote, then you see their names, tokens and times. Your vote
@@ -196,8 +196,9 @@ node server/sql.js "DELETE FROM votes WHERE instance = 'https://arena.example.ed
 
 ## How it decides
 
-- **Open-weight**: SAIA has no field for this. Its documentation says external models carry "(External)" in their name;
-  that is the rule, plus a list of commercial id prefixes as a safety net (`COMMERCIAL` in `config/arena.js`).
+- **Internal**: GWDG's word for open-weight models that run on its own hardware. External models run at commercial
+  providers. SAIA has no field for this. Its documentation says external models carry "(External)" in their name; that is
+  the rule, plus a list of commercial id prefixes as a safety net (`COMMERCIAL` in `config/arena.js`).
 - **New, no longer offered**: SAIA says when it added a model (`created`), and that counts as new for 60 days. A retired model
   is missing from its list; one that is only `unavailable` is still offered (`standing` in `site/js/saia.js`). The list may differ
   between API keys, and without a key the page does not know it. Votes for retired models still count.
