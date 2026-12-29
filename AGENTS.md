@@ -133,6 +133,7 @@ Blind comparisons and a shared leaderboard for the internal models on SAIA (GWDG
   question whether to publish. Beside answers it stops after a few seconds
 - The prompt and its buttons are one field (`.composer`). "Stop" appears beside "Ask", which keeps its place. "Clear" is
   there while there is text, and empties only the field: answers, vote and a running round stay
+- After every vote, also a private one, the result links to the leaderboard. It is no main button: that is "New prompt"
 - The limits share one frame with the API key they belong to: a row per limit with period, bar and used/limit. Header,
   tooltip and panel all count used requests, so that the bars fill up; violet, amber when little is left. What is still
   possible stands in sentences ("Enough for 194 more Arena rounds")

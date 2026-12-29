@@ -237,8 +237,10 @@ dialog {
   border: 1px solid var(--line);
   border-radius: var(--round);
   background: var(--raised);
+  color: inherit;
   font-size: var(--small);
   font-weight: 500;
+  text-decoration: none; /* a link that looks like a button */
 }
 .primary {
   border-color: var(--warning-line);
@@ -263,7 +265,7 @@ dialog {
   .primary:enabled:hover {
     background: color-mix(in oklab, var(--action) 88%, var(--warning-line));
   }
-  .secondary:enabled:hover {
+  .secondary:not(:disabled):hover {
     border-color: var(--control);
   }
 }
