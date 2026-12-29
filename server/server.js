@@ -280,6 +280,7 @@ const FACTS = {
   "saia-host": new URL(SAIA.api).host,
   "saia-keys": SAIA.keys,
   "saia-privacy": SAIA.privacy,
+  "chat-ai": SAIA.chat,
   "system-prompt": SYSTEM_PROMPT,
   temperature: DEFAULTS.temperature,
   "top-p": DEFAULTS.top_p,

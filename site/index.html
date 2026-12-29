@@ -183,8 +183,9 @@ SPDX-License-Identifier: EUPL-1.2
       <section id="view-about" class="view" hidden>
         <div class="column">
           <h1>About this project</h1>
-          <p>Which internal model on SAIA gives the better answers? SAIA Arena shows you two of them side by side, without names, and collects the votes in one leaderboard. It is an independent project, not a service of GWDG and not endorsed by its author’s employer.</p>
+          <p>SAIA Arena is an independent project, not a service of GWDG and not endorsed by its author’s employer.</p>
           <nav class="links" aria-label="Sections">
+            <a href="#about-purpose">Purpose</a>
             <a href="#about-arena">Arena</a>
             <a href="#about-win-share">Win share</a>
             <a href="#about-key">SAIA and your API key</a>
@@ -192,6 +193,12 @@ SPDX-License-Identifier: EUPL-1.2
             <a class="with-imprint" href="#about-imprint" hidden>Imprint</a>
             <a href="#about-software">Software</a>
           </nav>
+
+          <section id="about-purpose">
+            <h2 tabindex="-1">What SAIA Arena is for</h2>
+            <p>SAIA Arena is a toy project. It helps you to get a feeling for language models, above all for those at GWDG: how differently they answer, in what tone, and what they know. In the <a href="#arena">Arena</a>, you compare two internal models without seeing their names, and the votes make up one leaderboard. In <a href="#compare">Compare</a>, you can play with the settings that change how a model behaves.</p>
+            <p><strong>It does not compete with <a href="{{chat-ai}}" target="_blank" rel="noopener noreferrer">Chat AI</a></strong>, GWDG’s own service, which is far more powerful and useful: with tools such as web search, answers from your own documents (RAG) and much more. For real work, use Chat AI, or SAIA’s API in your own programs.</p>
+          </section>
 
           <section id="about-arena">
             <h2 tabindex="-1">How the Arena works</h2>
@@ -271,7 +278,7 @@ SPDX-License-Identifier: EUPL-1.2
     </main>
 
     <footer class="site-footer">
-      <p><strong>SAIA Arena</strong> An independent project, not a service of GWDG. Licence: <a href="{{repository}}/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">EUPL-1.2</a></p>
+      <p><strong>SAIA Arena</strong> <a href="#about-purpose">A toy to get a feeling for LLMs</a>, no competitor of <a href="{{chat-ai}}" target="_blank" rel="noopener noreferrer">Chat AI</a>. An independent project, not a service of GWDG. Licence: <a href="{{repository}}/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">EUPL-1.2</a></p>
       <ul>
         <li><a href="#about"><svg aria-hidden="true"><use href="#icon-about"></use></svg>About</a></li>
         <li><a href="#about-data"><svg aria-hidden="true"><use href="#icon-data"></use></svg>Your data</a></li>

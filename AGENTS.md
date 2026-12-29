@@ -114,11 +114,13 @@ Blind comparisons and a shared leaderboard for the internal models on SAIA (GWDG
 - The look follows the SAIA dashboard (`saia.gwdg.de`): its colours, shapes and model entries, written fresh as the
   variables on top of `app.css`. No code from there, no SAIA or GWDG logo, and "unofficial" stays next to the name: the
   page asks for API keys and must not pass for the official site
+- This is a toy for getting a feeling for models, and no competitor of GWDG's Chat AI, which can do far more. README,
+  `#about-purpose` and the footer say so and link to Chat AI (`SAIA.chat`); the footer also links to `#about-purpose`
 - The models here are "internal", as GWDG calls them, in contrast to "(External)": use this word everywhere. Only About
   (`#about-key`) and README ("How it decides") explain it: open-weight models that run on GWDG's own hardware
 - No advertising for SAIA. About says what somebody needs to get and use a key, and nothing that GWDG does not say itself.
-  The footer is about this project only: name, "not a service of GWDG", licence, About, "Your data", imprint, source code.
-  README and About also say that its author's employer does not endorse it, without a name
+  Apart from Chat AI, the footer is about this project only: name, purpose, "not a service of GWDG", licence, About, "Your
+  data", imprint, source code. README and About also say that its author's employer does not endorse it, without a name
 - One sheet, one axis: the panes are one sheet with a line in the middle; vote bar and result table keep to that line.
   It is the only thing that may stand out. Keep the views compact: prompt and answers belong at the top
 - Four text sizes, and 600 only for headings, model names and chosen values (see the variables in `app.css`)

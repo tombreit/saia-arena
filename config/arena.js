@@ -10,11 +10,12 @@
 
 // ---------------------------------------------------------------- SAIA: changes when GWDG changes something
 
-/** The API key is only ever sent to `api`. The other two are links in the page. */
+/** The API key is only ever sent to `api`. The others are links in the page. */
 export const SAIA = {
   api: "https://chat-ai.academiccloud.de/v1",
   keys: "https://saia.gwdg.de/keys",
   privacy: "https://gwdg.de/data-protection-notice/",
+  chat: "https://chat-ai.academiccloud.de/chat/",
 };
 
 // SAIA has no field for "external". Its documentation names the suffix "(External)"

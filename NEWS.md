@@ -10,6 +10,8 @@ SPDX-License-Identifier: EUPL-1.2
 
 - Arena: after each vote, a link leads to the leaderboard
 - Arena and Compare: "Clear" empties the prompt field
+- About, footer and README say what this project is for: a toy to get a feeling for language models, no competitor of GWDG's
+  [Chat AI](https://chat-ai.academiccloud.de/chat/), which can do far more
 - The open-weight models are now called "internal" models, as GWDG calls them
 
 ## First public version, December 2026

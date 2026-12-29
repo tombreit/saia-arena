@@ -11,6 +11,13 @@ SPDX-License-Identifier: EUPL-1.2
 Compare the internal models on [SAIA](https://docs.ai.gwdg.de/en/services/saia/), the AI platform of GWDG: two blind
 answers, your vote, one shared leaderboard.
 
+This is a toy project. It helps you to get a feeling for language models, above all for those at GWDG: how differently they
+answer, in what tone, and what they know. And you can play with the settings that change how a model behaves.
+
+**It does not compete with [Chat AI](https://chat-ai.academiccloud.de/chat/)**, GWDG's own service, which is far more powerful
+and useful: with tools such as web search, answers from your own documents (RAG) and much more. For real work, use Chat AI, or
+SAIA's API in your own programs.
+
 - **Arena**: two random models answer the same prompt. You vote, then you see their names, tokens and times. Your vote
   stays in your browser unless you publish it.
 - **Compare**: two to four models of your choice, each with its own settings (system prompt, temp, top_p,

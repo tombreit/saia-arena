@@ -582,6 +582,7 @@ test("the page takes its facts from the configuration", async (context) => {
     `${project.repository}#run-it-yourself`,
     SAIA.keys,
     SAIA.privacy,
+    SAIA.chat,
   ])
     assert.ok(page.includes(`href="${url}"`), url);
   // The marks of the sliders: each has its own list, and that has the default.
