@@ -211,7 +211,7 @@ pre,
   margin-right: 0.5rem;
 }
 .keys {
-  @media (pointer: coarse) {
+  @media (pointer: coarse) or (width <= 40rem) {
     display: none;
   }
 }
@@ -251,7 +251,8 @@ dialog {
 }
 .add,
 .remove,
-.copy {
+.copy,
+.clear {
   font-size: var(--small);
 }
 :is(.primary, .secondary, .link):disabled {
@@ -767,10 +768,10 @@ main {
   font-size: var(--small);
   text-wrap: balance;
 }
-/* One field for the prompt and its button. "Stop" appears beside the button, so that a double click cannot hit it. */
+/* One field for the prompt and its buttons. "Stop" appears beside the button, so that a double click cannot hit it. */
 .composer {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: 0 0.5rem;
   margin-top: 0.75rem;
@@ -790,7 +791,7 @@ main {
     padding-left: 0.75rem;
   }
   .primary {
-    grid-column: 3;
+    grid-column: 4;
   }
 }
 

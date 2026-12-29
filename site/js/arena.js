@@ -135,9 +135,7 @@ export class Arena extends Bench {
 
   #startOver() {
     this.reset();
-    this.input.value = "";
-    this.drawReady();
-    this.input.focus();
+    this.clear();
     window.scrollTo({ top: 0 });
   }
 

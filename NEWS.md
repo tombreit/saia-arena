@@ -8,6 +8,7 @@ SPDX-License-Identifier: EUPL-1.2
 
 ## Small improvements, December 2026
 
+- Arena and Compare: "Clear" empties the prompt field
 - The open-weight models are now called "internal" models, as GWDG calls them
 
 ## First public version, December 2026

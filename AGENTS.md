@@ -131,7 +131,8 @@ Blind comparisons and a shared leaderboard for the internal models on SAIA (GWDG
   by letter and place, not colour
 - One glow at a time, always on the next step: "Ask" while the prompt has no answers yet, then the votes, then the
   question whether to publish. Beside answers it stops after a few seconds
-- The prompt and its buttons are one field (`.composer`). "Stop" appears beside "Ask", which keeps its place
+- The prompt and its buttons are one field (`.composer`). "Stop" appears beside "Ask", which keeps its place. "Clear" is
+  there while there is text, and empties only the field: answers, vote and a running round stay
 - The limits share one frame with the API key they belong to: a row per limit with period, bar and used/limit. Header,
   tooltip and panel all count used requests, so that the bars fill up; violet, amber when little is left. What is still
   possible stands in sentences ("Enough for 194 more Arena rounds")

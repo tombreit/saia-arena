@@ -63,6 +63,7 @@ export class Bench {
     this.input = $("textarea", root);
     this.button = $("form [type=submit]", root);
     this.stopButton = $(".stop", root);
+    this.clearButton = $(".clear", root);
     this.message = $("form .message", root);
     this.form.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -71,6 +72,7 @@ export class Bench {
     this.input.addEventListener("keydown", (event) => this.#onKey(event));
     this.input.addEventListener("input", () => this.drawReady());
     this.stopButton.addEventListener("click", () => this.stop());
+    this.clearButton.addEventListener("click", () => this.clear());
     session.addEventListener("connection", () => {
       if (!session.connected) this.stop();
       this.say("");
@@ -121,11 +123,19 @@ export class Bench {
     this.drawReady();
   }
 
-  /** The button glows while there is a prompt that has no answers yet. */
+  /** The button glows while there is a prompt that has no answers yet. "Clear" is there while there is any text. */
   drawReady() {
+    this.clearButton.hidden = this.input.value === "";
     const prompt = this.input.value.trim();
     const isNew = prompt !== "" && prompt !== this.answered;
     this.button.toggleAttribute("data-ready", session.connected && !this.controller && isNew);
+  }
+
+  /** Empties the field for another prompt. Answers and vote stay, and what is running goes on. */
+  clear() {
+    this.input.value = "";
+    this.drawReady();
+    this.input.focus();
   }
 
   say(text) {
