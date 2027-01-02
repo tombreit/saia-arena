@@ -220,27 +220,6 @@ node server/sql.js "DELETE FROM votes WHERE instance = 'https://arena.example.ed
   ends the request. In the Arena one can still vote: a model that does not find an end may lose.
 - **Not counted**: rounds in which a model failed, and rounds in which an answer introduces itself ("I am Qwen").
 
-## Deploy with depp
-
-One option if you have a server of your own; "Run it yourself" is enough, too. [depp](https://github.com/tombreit/depp)
-builds the image on your computer, sends it to the server and starts it there with rootless Podman, behind Apache with HTTPS.
-<https://saia-arena.thms.de> runs this way.
-
-Your settings belong in `depp/`, which git ignores. depp's README describes the files; this app needs:
-
-- `depp.toml`: `listen_port = 8080`, and `health_path = "/healthz"` under `[deploy]`
-- `kube.yaml`: a volume at `/data` for the votes, and `PROXY_HOPS` set to `1`, because Apache is in front
-- `.env`: `IMPRINT`
-
-The commands under "Who can vote" work through depp, too:
-
-```bash
-depp backup                              # copies the votes to depp/backups/
-node server/clean-up.js depp exec --     # made-up models: your key stays on your computer
-depp exec -- node server/sql.js "SELECT * FROM votes ORDER BY created_at DESC LIMIT 20"
-depp restart                             # forgets the limits, after a flood
-```
-
 ## Licence
 
 EUPL-1.2. Included third-party work: [marked](https://marked.js.org) (MIT) and
